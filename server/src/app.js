@@ -5,6 +5,7 @@ const authRoutes = require('./routes/auth.routes');
 const serviceRoutes = require('./routes/service.routes');
 const webhookRoutes = require('./routes/webhook.routes');
 const demoRoutes = require('./routes/demo.routes');
+const incidentRoutes = require('./routes/incident.routes');
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/demo', demoRoutes);
+app.use('/api/incidents', incidentRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
