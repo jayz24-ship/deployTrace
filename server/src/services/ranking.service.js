@@ -51,7 +51,7 @@ function getDependencyHops(startServiceId, serviceMap, maxDepth = 2) {
 
     for (const rawDepId of deps) {
       const depId = extractId(rawDepId);
-      if (!depId || visited.has(depId)) {
+      if (!depId || visited.has(depId) || !getMapEntry(serviceMap, depId)) {
         continue;
       }
 

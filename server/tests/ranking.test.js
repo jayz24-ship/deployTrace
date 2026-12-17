@@ -319,5 +319,137 @@ describe('ranking.service pure functions', () => {
         })
       );
     });
+
+    it('skips dangling dependsOn IDs not in serviceMap and excludes their deployments', () => {
+      const serviceMap = makeServiceMap([
+        { id: 'A', name: 'service-a', dependsOn: ['deleted-svc', 'B'] },
+        { id: 'B', name: 'service-b', dependsOn: [] },
+      ]);
+
+      const hops = getDependencyHops('A', serviceMap, 2);
+      expect(hops.has('deleted-svc')).toBe(false);
+      expect(hops.get('A')).toBe(0);
+      expect(hops.get('B')).toBe(1);
+
+      const suspects = scoreDeployments(
+        [
+          {
+            _id: 'd-deleted',
+            serviceId: 'deleted-svc',
+            serviceName: 'deleted-svc',
+            version: 'v1.0.0',
+            environment: 'production',
+            tags: ['db-migration'],
+            linesChanged: 900,
+            deployedAt: startedAt,
+          },
+          {
+            _id: 'd-b',
+            serviceId: 'B',
+            serviceName: 'service-b',
+            version: 'v1.0.0',
+            environment: 'production',
+            tags: [],
+            linesChanged: 10,
+            deployedAt: startedAt,
+          },
+        ],
+        hops,
+        startedAt,
+        serviceMap
+      );
+
+      expect(suspects).toHaveLength(1);
+      expect(suspects[0].serviceId).toBe('B');
+    });
+
+    it('returns an empty hopMap when startServiceId is missing or unknown', () => {
+      const serviceMap = makeServiceMap([
+        { id: 'A', name: 'service-a', dependsOn: [] },
+      ]);
+
+      expect(getDependencyHops(undefined, serviceMap).size).toBe(0);
+      expect(getDependencyHops(null, serviceMap).size).toBe(0);
+      expect(getDependencyHops('nonexistent', serviceMap).size).toBe(0);
+    });
+
+    it('scores ISO-string deployedAt and incidentStartedAt identically to Date objects', () => {
+      const deployedDate = new Date(startedAt.getTime() - 14 * MINUTES_MS);
+      const baseDeployment = {
+        _id: 'd-iso',
+        serviceId: 'svc-1',
+        serviceName: 'svc-1',
+        version: 'v1.0.0',
+        environment: 'production',
+        tags: ['config-change'],
+        linesChanged: 20,
+      };
+
+      const dateResult = scoreDeployments(
+        [{ ...baseDeployment, deployedAt: deployedDate }],
+        hopMap,
+        startedAt
+      );
+      const isoResult = scoreDeployments(
+        [{ ...baseDeployment, deployedAt: deployedDate.toISOString() }],
+        hopMap,
+        startedAt.toISOString()
+      );
+
+      expect(isoResult).toEqual(dateResult);
+    });
+
+    it('treats missing or null tags as empty without throwing or adding risk points', () => {
+      const suspects = scoreDeployments(
+        [
+          {
+            _id: 'd-missing-tags',
+            serviceId: 'svc-1',
+            serviceName: 'svc-1',
+            version: 'v1.0.0',
+            environment: 'staging',
+            linesChanged: 10,
+            deployedAt: startedAt,
+          },
+          {
+            _id: 'd-null-tags',
+            serviceId: 'svc-1',
+            serviceName: 'svc-1',
+            version: 'v1.0.1',
+            environment: 'staging',
+            tags: null,
+            linesChanged: 10,
+            deployedAt: startedAt,
+          },
+        ],
+        hopMap,
+        startedAt
+      );
+
+      expect(suspects).toHaveLength(2);
+      // 40 recency + 15 (1 hop) + 0 risk + 0 prod = 55
+      expect(suspects[0].score).toBe(55);
+      expect(suspects[1].score).toBe(55);
+    });
+
+    it('falls back to serviceId for serviceName when serviceMap and deployment.serviceName are omitted', () => {
+      const [suspect] = scoreDeployments(
+        [
+          {
+            _id: 'd-no-name',
+            serviceId: 'svc-1',
+            version: 'v1.0.0',
+            environment: 'staging',
+            tags: [],
+            linesChanged: 0,
+            deployedAt: startedAt,
+          },
+        ],
+        hopMap,
+        startedAt
+      );
+
+      expect(suspect.serviceName).toBe('svc-1');
+    });
   });
 });
