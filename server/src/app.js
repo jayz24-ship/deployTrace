@@ -3,6 +3,8 @@ const cors = require('cors');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/auth.routes');
 const serviceRoutes = require('./routes/service.routes');
+const webhookRoutes = require('./routes/webhook.routes');
+const demoRoutes = require('./routes/demo.routes');
 
 const app = express();
 
@@ -20,6 +22,8 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
+app.use('/api/webhooks', webhookRoutes);
+app.use('/api/demo', demoRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
