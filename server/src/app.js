@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -14,5 +15,8 @@ app.use(express.json());
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 module.exports = app;
