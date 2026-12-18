@@ -1,6 +1,8 @@
 const { ZodError } = require('zod');
 const AppError = require('../utils/AppError');
 
+const REDACTED_DUPLICATE_FIELDS = new Set(['apiKeyHash', 'passwordHash']);
+
 function notFoundHandler(req, _res, next) {
   next(
     new AppError(
@@ -43,11 +45,19 @@ function errorHandler(err, _req, res, _next) {
       ? `Duplicate value for ${fields.join(', ')}`
       : 'Duplicate key error';
 
+    let details = null;
+    if (err.keyValue) {
+      details = {};
+      for (const [key, value] of Object.entries(err.keyValue)) {
+        details[key] = REDACTED_DUPLICATE_FIELDS.has(key) ? '[REDACTED]' : value;
+      }
+    }
+
     return res.status(409).json({
       error: {
         code: 'DUPLICATE_KEY',
         message,
-        details: err.keyValue || null,
+        details,
       },
     });
   }

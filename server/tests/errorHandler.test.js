@@ -36,6 +36,13 @@ function createTestApp() {
     next(err);
   });
 
+  testApp.get('/test/duplicate-sensitive-key', (_req, _res, next) => {
+    const err = new Error('E11000 duplicate key error');
+    err.code = 11000;
+    err.keyValue = { apiKeyHash: 'deadbeef123456', email: 'user@example.com' };
+    next(err);
+  });
+
   testApp.get('/test/app-error', (_req, _res, next) => {
     next(new AppError(409, 'SERVICE_IN_USE', 'Service has active incidents', { count: 1 }));
   });
@@ -108,6 +115,21 @@ describe('Models, validate, and errorHandler middleware', () => {
         code: 'DUPLICATE_KEY',
         message: expect.any(String),
         details: { name: 'api-gateway' },
+      },
+    });
+  });
+
+  it('redacts sensitive fields like apiKeyHash on 11000 duplicate key errors while keeping normal fields', async () => {
+    const res = await request(testApp).get('/test/duplicate-sensitive-key');
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({
+      error: {
+        code: 'DUPLICATE_KEY',
+        message: 'Duplicate value for apiKeyHash, email',
+        details: {
+          apiKeyHash: '[REDACTED]',
+          email: 'user@example.com',
+        },
       },
     });
   });
