@@ -3,8 +3,13 @@ node_modules/
 
 # Environment variables
 .env
+server/.env
+client/.env
 .env.local
 .env.*.local
+!.env.example
+!server/.env.example
+!client/.env.example
 
 # Build outputs
 dist/
@@ -27,6 +32,9 @@ Thumbs.db
 *.swp
 *.swo
 
-
 .code0/
 .code0
+
+.freebuff
+
+public/
