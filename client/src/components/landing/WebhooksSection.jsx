@@ -55,7 +55,7 @@ export default function WebhooksSection() {
           </button>
         </div>
 
-        <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-4 lg:gap-0 mb-12">
+        <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-center gap-4 lg:gap-0 mb-14 lg:mb-16">
           <div className="w-full lg:w-[34%] bg-surface-recessed border border-white/[0.06] rounded-2xl p-6 obsidian-window lg:-mr-6 z-[1]">
             <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/[0.06]">
               <span className="font-mono text-mono-sm text-accent-cyan">POST /api/webhooks/deployments</span>
@@ -82,7 +82,7 @@ export default function WebhooksSection() {
             </pre>
           </div>
 
-          <div className="w-full lg:w-[42%] bg-surface-container border border-white/[0.12] rounded-2xl p-6 obsidian-window relative z-10 lg:py-8">
+          <div className="w-full lg:w-[42%] bg-surface-container border border-white/[0.12] rounded-2xl p-6 pb-8 lg:py-8 lg:pb-10 mb-5 lg:mb-0 obsidian-window relative z-10">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Webhook className="h-5 w-5 text-accent-cyan" />
@@ -126,11 +126,13 @@ export default function WebhooksSection() {
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="hidden lg:flex absolute left-[72%] top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-6 z-20 px-4 py-2 rounded-full bg-surface border border-on-surface/80 shadow-2xl items-center gap-2 whitespace-nowrap">
-            <CheckCircle2 className="h-4 w-4 text-accent-emerald" />
-            <span className="font-mono text-mono-sm text-on-surface">SHA-256 Verified &amp; Zod Validated</span>
+            <div className="flex absolute -bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 sm:px-4 py-1.5 rounded-full bg-surface border border-on-surface/80 shadow-2xl items-center gap-2 whitespace-nowrap">
+              <CheckCircle2 className="h-4 w-4 text-accent-emerald shrink-0" />
+              <span className="font-mono text-[11px] sm:text-mono-sm text-on-surface">
+                SHA-256 Verified &amp; Zod Validated
+              </span>
+            </div>
           </div>
 
           <div className="w-full lg:w-[28%] bg-surface-container border border-white/[0.08] rounded-2xl p-6 obsidian-window lg:-ml-4 z-[2]">
