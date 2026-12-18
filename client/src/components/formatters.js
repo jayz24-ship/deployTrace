@@ -14,14 +14,26 @@ export function formatRelativeAgo(value) {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  const diffMinutes = Math.round((Date.now() - date.getTime()) / 60000);
-  if (diffMinutes < 1) return 'just now';
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
-  const hours = Math.floor(diffMinutes / 60);
-  const mins = diffMinutes % 60;
-  if (hours < 24) return mins > 0 ? `${hours}h ${mins}m ago` : `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
+  const diffMs = Date.now() - date.getTime();
+  if (Math.abs(diffMs) < 60000) return 'just now';
+
+  const isFuture = diffMs < 0;
+  const totalMinutes = Math.round(Math.abs(diffMs) / 60000);
+  let span;
+  if (totalMinutes < 60) {
+    span = `${totalMinutes}m`;
+  } else {
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    if (hours < 24) {
+      span = mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    } else {
+      const days = Math.floor(hours / 24);
+      span = `${days}d`;
+    }
+  }
+
+  return isFuture ? `in ${span}` : `${span} ago`;
 }
 
 export function formatMinutesBefore(deployedAt, startedAt) {
@@ -43,14 +55,19 @@ export function toLocalDateTimeInputValue(date = new Date()) {
 
 export function resolveRootCauseLabel(rootCause, suspects = []) {
   if (!rootCause) return null;
-  if (rootCause === 'Not caused by a deploy') return rootCause;
+  const normalized = typeof rootCause === 'string' ? rootCause.trim() : String(rootCause);
+  if (!normalized) return null;
+  if (normalized === 'Not caused by a deploy') return normalized;
   const match = (suspects || []).find(
-    (s) => s.deploymentId === rootCause || s.serviceName === rootCause
+    (s) => s.deploymentId === normalized || s.serviceName === normalized
   );
   if (match) {
     return `${match.serviceName} · ${match.version}`;
   }
-  return rootCause;
+  if (/^[a-f\d]{24}$/i.test(normalized)) {
+    return 'Confirmed deployment';
+  }
+  return normalized;
 }
 
 export function getServiceDisplayName(serviceRef, serviceLookup = null) {

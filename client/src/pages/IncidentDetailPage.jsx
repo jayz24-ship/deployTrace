@@ -174,8 +174,13 @@ export default function IncidentDetailPage() {
   }
 
   const transition = NEXT_STATUS_ACTION[incident.status];
+  const hasRootCause = Boolean(
+    typeof incident.rootCause === 'string'
+      ? incident.rootCause.trim()
+      : incident.rootCause
+  );
   const resolveBlocked =
-    incident.status === 'MITIGATED' && incident.rootCause === null;
+    incident.status === 'MITIGATED' && !hasRootCause;
   const canConfirmRootCause =
     incident.status === 'INVESTIGATING' || incident.status === 'MITIGATED';
   const suspects = incident.suspects || [];
