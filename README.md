@@ -19,6 +19,30 @@ When a production service degrades, on-call and backend engineers lose critical 
 
 ---
 
+## Screenshots
+
+### 1. Landing Overview
+![DeployTrace landing page introducing incident investigation and deployment tracing](./documents/Screenshot%202026-12-18%20195745.png)
+*Landing overview with direct entry to the Demo Workspace and Scoring Engine.*
+
+### 2. Services & Dependency Graph
+![Services and Dependencies screen showing the 5-service demo dependency chain](./documents/Screenshot%202026-12-18%20200452.png)
+*Services & Dependencies registry showing the seeded 5-service upstream chain (`web-app` → `postgres-cluster`) and demo loader.*
+
+### 3. Incident Detail & Ranked Suspects (`OPEN`)
+![Incident Detail view in OPEN status listing 3 ranked deployment suspects](./documents/Screenshot%202026-12-18%20200524.png)
+*New `OPEN` incident on `api-gateway` ranking 3 deployment candidates across the 6-hour lookback window with root cause confirmation locked.*
+
+### 4. Score Breakdown & Root Cause Confirmation (`INVESTIGATING`)
+![Incident Detail view in INVESTIGATING status with expanded suspect score breakdown and root cause selector](./documents/Screenshot%202026-12-18%20200606.png)
+*Factor-by-factor suspect score breakdown (`Recency +39`, `Direct dependency +15`, `Risk +15`, `Production +10`) alongside `INVESTIGATING` root-cause selection.*
+
+### 5. Resolved Incident & Audit Timeline (`RESOLVED`)
+![Resolved incident view displaying confirmed root cause and full incident audit timeline](./documents/Screenshot%202026-12-18%20200637.png)
+*Finalized `RESOLVED` incident displaying the confirmed root cause (`auth-service · v2.4.1`) and chronological audit timeline.*
+
+---
+
 ## Architecture & Tech Stack
 
 | Layer | Technology |
